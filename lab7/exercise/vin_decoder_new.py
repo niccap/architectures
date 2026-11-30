@@ -29,10 +29,10 @@ colors = [
 ]
 
 server = 'localhost'
-connection = pika.BlockingConnection(pika.ConnectionParameters(server))
+connection = pika.Connection(pika.ConnectionParameters(server))
 channel = connection.channel()
-channel.queue_declare(queue='car-info-request')
-channel.queue_declare(queue='car-info-reply')
+channel.queue_declare(queue='car-info-request', durable=True)
+channel.queue_declare(queue='car-info-reply', durable=True)
 
 def callback(ch, method, properties, body):
     vin = body.decode()
@@ -54,5 +54,11 @@ def callback(ch, method, properties, body):
 
 channel.basic_consume(queue = 'car-info-request', on_message_callback = callback, auto_ack = True)
 print(' [*] Waiting for messages. To exit, press CTRL+C')
-channel.start_consuming()
+try:
+    while True:
+        time.sleep(1)
+except KeyboardInterrupt:
+    print('\n [*] Stopping consumer')
+finally:
+    connection.close()
 

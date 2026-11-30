@@ -5,13 +5,13 @@ import pika, time # modified
 server = 'localhost'
 
 # Establish a connection to the RabbitMQ server
-connection = pika.BlockingConnection(pika.ConnectionParameters(server))
+connection = pika.Connection(pika.ConnectionParameters(server))
 
 # Create a channel for communication over the connection
 channel = connection.channel()
 
 # Declare a queue named 'hello' (if it doesn't exist, create it)
-channel.queue_declare(queue='hello')
+channel.queue_declare(queue = 'hello', durable = True)
 
 # Define a callback function to handle received messages
 def callback(ch, method, properties, body):
@@ -26,7 +26,12 @@ channel.basic_consume(queue = 'hello', on_message_callback = callback) # auto_ac
 
 print(' [*] Waiting for messages. To exit, press CTRL+C')
 
-# Start consuming messages from the queue
-channel.start_consuming()
+# Keep the program running while Pika receives messages in the background
+try:
+    while True: time.sleep(1)
+except KeyboardInterrupt:
+    print('\n [*] Stopping consumer')
+finally:
+    connection.close()
 
 

@@ -5,7 +5,7 @@ import pika, sys
 server = 'localhost'
 
 # Establish a connection to the RabbitMQ server
-connection = pika.BlockingConnection(pika.ConnectionParameters(server))
+connection = pika.Connection(pika.ConnectionParameters(server))
 
 # Create a channel for communication over the connection
 channel = connection.channel()

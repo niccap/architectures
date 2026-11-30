@@ -13,7 +13,7 @@
 
 from flask import Flask, request, jsonify
 from waitress import serve
-import pika, threading, json
+import pika, threading, json, time
 app = Flask(__name__)
 
 cars = [
@@ -23,9 +23,9 @@ cars = [
 ]
 
 server = 'localhost'
-connection = pika.BlockingConnection(pika.ConnectionParameters(server))
+connection = pika.Connection(pika.ConnectionParameters(server))
 channel = connection.channel()
-channel.queue_declare(queue='car-info-request')
+channel.queue_declare(queue='car-info-request', durable=True)
 lock = threading.Lock()
 
 ## helper functions
@@ -97,11 +97,11 @@ def callback(ch, method, properties, body):
 
 def consume_thread():
     # note: it is not safe to use the same connection in multiple threads
-    connection = pika.BlockingConnection(pika.ConnectionParameters(server))
+    connection = pika.Connection(pika.ConnectionParameters(server))
     channel = connection.channel()
-    channel.queue_declare(queue='car-info-reply')
+    channel.queue_declare(queue='car-info-reply', durable=True)
     channel.basic_consume(queue = 'car-info-reply', on_message_callback = callback, auto_ack = True)
-    channel.start_consuming()
     
 threading.Thread(target = consume_thread).start()
 serve(app, listen='*:8080')
+

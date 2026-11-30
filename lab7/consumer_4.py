@@ -1,10 +1,10 @@
 # RabbitMQ - Example 4 - Routing
 
-import pika, sys # modified
+import pika, time, sys
 
 # Establish a connection and creates a channel
 server = 'localhost'
-connection = pika.BlockingConnection(pika.ConnectionParameters(server))
+connection = pika.Connection(pika.ConnectionParameters(server))
 channel = connection.channel()
 
 # Declare an exchange of type direct and creates a temporary queue
@@ -28,6 +28,13 @@ def callback(ch, method, properties, body):
 channel.basic_consume(queue = queue, on_message_callback = callback, auto_ack = True)
 
 print(' [*] Waiting for logs. To exit, press CTRL+C')
-channel.start_consuming()
+
+# Keep the program running while Pika receives messages in the background
+try:
+    while True: time.sleep(1)
+except KeyboardInterrupt:
+    print('\n [*] Stopping consumer')
+finally:
+    connection.close()
 
 

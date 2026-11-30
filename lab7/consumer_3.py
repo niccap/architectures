@@ -1,11 +1,11 @@
 # RabbitMQ - Example 3 - Publish/Subscribe
 
-import pika # modified
+import pika, time
 
 server = 'localhost'
 
 # Establish a connection and creates a channel
-connection = pika.BlockingConnection(pika.ConnectionParameters(server))
+connection = pika.Connection(pika.ConnectionParameters(server))
 channel = connection.channel()
 
 # Declare an exchange named 'logs' of type fanout (instead of declaring a queue)
@@ -24,8 +24,13 @@ channel.basic_consume(queue = queue, on_message_callback = callback, auto_ack = 
 
 print(' [*] Waiting for logs. To exit, press CTRL+C')
 
-# Start consuming messages from the queue
-channel.start_consuming()
+# Keep the program running while Pika receives messages in the background
+try:
+    while True: time.sleep(1)
+except KeyboardInterrupt:
+    print('\n [*] Stopping consumer')
+finally:
+    connection.close()
 
 
 
